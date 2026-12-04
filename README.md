@@ -1,42 +1,70 @@
-﻿# WebPengingatTugas
+# Laporan Website Pengingat Tugas
 
-Web Pengingat Tugas adalah aplikasi berbasis web untuk membantu pengguna mencatat, mengatur, dan memantau tugas agar lebih terorganisir.
+## Tentang Website
 
-## Fitur
-- Registrasi dan Login
-- Dashboard tugas
-- Tambah, edit, dan hapus tugas (CRUD)
-- Pengaturan kategori dan prioritas
-- Pengaturan tenggat waktu
-- Pengelolaan status pengerjaan
-- Pencarian dan filter tugas
+Website Pengingat Tugas merupakan aplikasi berbasis web yang dibuat untuk membantu pengguna mencatat, mengatur, dan memantau tugas agar lebih terorganisir.
 
-## Teknologi
-- TypeScript
-- AdonisJS
-- Node.js
-- MySQL
-- Alpine.js
-- Vite
+## Tujuan
 
-## Demo
-https://web-pengingat-tugas-psi.vercel.app/
+Tujuan pembuatan website ini adalah memudahkan pengguna dalam mengelola tugas, menentukan prioritas, dan mengingat tenggat waktu pengerjaan.
 
-## Instalasi
+## Isi Website
+
+Website ini memiliki beberapa fitur:
+
+1. **Login dan Registrasi**  
+   Untuk masuk dan membuat akun pengguna.
+
+2. **Dashboard**  
+   Menampilkan ringkasan tugas pengguna.
+
+3. **Manajemen Tugas**  
+   Menambahkan, mengedit, melihat, dan menghapus tugas.
+
+4. **Kategori dan Prioritas**  
+   Mengelompokkan tugas dan menentukan tingkat kepentingannya.
+
+5. **Status Tugas**  
+   Memantau tugas yang belum dikerjakan, sedang dikerjakan, dan selesai.
+
+6. **Tenggat Waktu**  
+   Mengatur batas waktu pengumpulan tugas.
+
+## Cara Menjalankan Website
+
+1. Clone Repository
+
 ```bash
 git clone https://github.com/ahmadnouvalalvino2611-alvizione/WebPengingatTugas.git
+```
+
+2. Masuk ke Folder
+
+```bash
 cd WebPengingatTugas
+```
+
+3. Install Dependencies
+
+```bash
 npm install
 ```
 
-Atur konfigurasi database pada file `.env`, kemudian jalankan:
+4. Atur konfigurasi database pada file `.env`.
+
+5. Jalankan Migrasi dan Aplikasi
 
 ```bash
 node ace migration:run
 npm run dev
 ```
 
-## Pengembang
-Ahmad Nouval Alvino
+6. Buka browser dan akses `http://localhost:3333`.
 
-GitHub: https://github.com/ahmadnouvalalvino2611-alvizione
+## Link Demo
+
+https://web-pengingat-tugas-psi.vercel.app/
+
+## Pengembang
+
+Ahmad Nouval Alvino
