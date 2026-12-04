@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node bin/server.js",
     "build": "node ace build",
+    "vercel-build": "npm run build",
     "dev": "node ace serve --hmr",
     "test": "node ace test",
     "lint": "eslint .",
