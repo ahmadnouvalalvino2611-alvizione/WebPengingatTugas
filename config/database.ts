@@ -4,6 +4,7 @@ import { defineConfig } from '@adonisjs/lucid'
 
 const configuredConnection = env.get('DB_CONNECTION')
 const connection = app.inTest ? 'sqlite' : (configuredConnection ?? 'mysql')
+const mysqlSslCa = env.get('DB_SSL_CA')
 
 if (connection !== 'mysql' && connection !== 'sqlite') {
   throw new Error(`Unsupported DB_CONNECTION "${connection}". Use "mysql" or "sqlite".`)
@@ -52,6 +53,7 @@ const dbConfig = defineConfig({
         user: env.get('DB_USER') ?? 'root',
         password: env.get('DB_PASSWORD') ?? '',
         database: env.get('DB_DATABASE'),
+        ssl: mysqlSslCa ? { ca: mysqlSslCa, rejectUnauthorized: true } : undefined,
       },
       migrations: {
         naturalSort: true,
