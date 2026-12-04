@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html
+  lang="id"
+  data-theme="{{
+    request.plainCookie('app_theme', {
+      defaultValue: 'dark',
+      encoded: false,
+    })
+  }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Web Pengingat Tugas — Manajemen tugas pribadi</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body>
+    <header class="header header--floating">
+      <div class="header__inner">
+        @!logo({ size: 28 })
+        <div class="header__right">
+          @!themeToggle()
+          @if(auth?.user)
+            @link({ route: 'dashboard', class: 'btn btn--primary btn--sm' })
+              Dashboard
+            @end
+          @else
+            @link({ route: 'session.create', class: 'btn btn--ghost btn--sm' })
+              Sign in
+            @end
+            @link({ route: 'new_account.create', class: 'btn btn--primary btn--sm' })
+              Get started
+            @end
+          @end
+        </div>
+      </div>
+    </header>
+    {{{ await $slots.main() }}}
+    @include('partials/flash_alerts')
+  </body>
+</html>

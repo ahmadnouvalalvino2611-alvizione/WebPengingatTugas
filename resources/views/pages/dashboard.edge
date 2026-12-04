@@ -1,0 +1,270 @@
+@layouts.app({ title: 'Dashboard', userName })
+  <div class="tf-page" x-data="deadlineForms">
+    <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">Tugas sekolah</h1>
+        <p class="text-secondary mb-0">Daftar tugas dan tenggat waktu.</p>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <a class="btn btn--primary" href="#buat-tugas">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          Tugas baru
+        </a>
+      </div>
+    </header>
+
+    <section class="tf-summary mb-4" aria-label="Ringkasan tugas">
+      <div class="tf-summary__item">
+        <span class="tf-summary__label">Semua tugas</span>
+        <strong class="tf-summary__value">{{ stats.total }}</strong>
+      </div>
+      <div class="tf-summary__item">
+        <span class="tf-summary__label">Belum dimulai</span>
+        <strong class="tf-summary__value">{{ stats.todo }}</strong>
+      </div>
+      <div class="tf-summary__item">
+        <span class="tf-summary__label">Sedang dikerjakan</span>
+        <strong class="tf-summary__value">{{ stats.inProgress }}</strong>
+      </div>
+      <div class="tf-summary__item">
+        <span class="tf-summary__label">Selesai</span>
+        <strong class="tf-summary__value">{{ stats.done }}</strong>
+      </div>
+      <div class="tf-summary__item">
+        <span class="tf-summary__label">Terlambat</span>
+        <strong class="tf-summary__value {{ stats.overdue ? 'text-danger' : '' }}">
+          {{ stats.overdue }}
+        </strong>
+      </div>
+    </section>
+
+    <section class="card tf-panel mb-4" id="buat-tugas">
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <h2 class="h5 fw-bold mb-1">Buat tugas</h2>
+          <p class="text-secondary small mb-0">Tambahkan pekerjaan yang ingin Anda selesaikan.</p>
+        </div>
+        @form({
+          route: 'tasks.store',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          'data-deadline-form': true,
+        })
+          <input type="hidden" name="dueDateTimezoneOffset" value="0" data-timezone-offset />
+          <div class="row g-3">
+            <div class="col-12 col-lg-6">
+              <label class="form-label" for="task-title">Judul tugas</label>
+              <input
+                class="form-control"
+                id="task-title"
+                name="title"
+                maxlength="160"
+                placeholder="Contoh: Tugas Matematika Bab Fungsi"
+                required
+              />
+            </div>
+            <div class="col-12 col-lg-3">
+              <label class="form-label" for="task-category">Kategori</label>
+              <input
+                class="form-control"
+                id="task-category"
+                name="category"
+                maxlength="60"
+                placeholder="Mapel: Matematika"
+              />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-1">
+              <label class="form-label" for="task-priority">Prioritas</label>
+              <select class="form-select" id="task-priority" name="priority">
+                <option value="low">Rendah</option>
+                <option value="medium" selected>Sedang</option>
+                <option value="high">Tinggi</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2">
+              <label class="form-label" for="task-due-date">Tenggat</label>
+              <input class="form-control" id="task-due-date" name="dueDate" type="datetime-local" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="task-description">
+                Deskripsi
+                <span class="text-secondary">(opsional)</span>
+              </label>
+              <textarea
+                class="form-control"
+                id="task-description"
+                name="description"
+                rows="2"
+                maxlength="2000"
+                placeholder="Contoh: Soal 1 - 20, lalu kumpulkan hari Jumat."
+              ></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="task-attachment">
+                Lampiran <span class="text-secondary">(opsional)</span>
+              </label>
+              <input
+                class="form-control"
+                id="task-attachment"
+                name="attachment"
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.jpg,.jpeg,.png,.webp"
+              />
+              <div class="form-text text-secondary">
+                Maksimal 10 MB. Dokumen dan gambar saja.
+              </div>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button class="btn btn--primary" type="submit">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                Tambahkan tugas
+              </button>
+            </div>
+          </div>
+        @end
+      </div>
+    </section>
+
+    <section aria-labelledby="task-list-title">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-1" id="task-list-title">Daftar tugas</h2>
+          <p class="text-secondary small mb-0">{{ tasks.length }} tugas ditampilkan</p>
+        </div>
+        <form method="GET" action="/dashboard" class="tf-filters">
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <i class="bi bi-search" aria-hidden="true"></i>
+            </span>
+            <input
+              class="form-control"
+              type="search"
+              name="search"
+              value="{{ filters.search }}"
+              placeholder="Cari tugas..."
+              aria-label="Cari tugas"
+            />
+          </div>
+          <select class="form-select" name="status" aria-label="Filter status">
+            <option value="all" {{ filters.status === 'all' ? 'selected' : '' }}>
+              Semua status
+            </option>
+            <option value="todo" {{ filters.status === 'todo' ? 'selected' : '' }}>
+              Belum dimulai
+            </option>
+            <option value="in_progress" {{ filters.status === 'in_progress' ? 'selected' : '' }}>
+              Sedang dikerjakan
+            </option>
+            <option value="done" {{ filters.status === 'done' ? 'selected' : '' }}>Selesai</option>
+          </select>
+          <select class="form-select" name="category" aria-label="Filter kategori">
+            <option value="" {{ !filters.category ? 'selected' : '' }}>Semua kategori</option>
+            @each(category in categories)
+              <option value="{{ category }}" {{ filters.category === category ? 'selected' : '' }}>
+                {{ category }}
+              </option>
+            @end
+          </select>
+          <button class="btn btn--secondary" type="submit">Filter</button>
+        </form>
+      </div>
+      @if(tasks.length)
+        <div class="d-flex flex-column gap-3">
+          @each(task in tasks)
+            <article
+              class="card tf-task {{ task.status === 'done' ? 'tf-task--done' : '' }}"
+            >
+              <div class="card-body p-3 p-md-4">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                  <div class="min-w-0 flex-grow-1">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                      <h3 class="h6 fw-bold mb-0">{{ task.title }}</h3>
+                      @if(task.status === 'todo')
+                        <span class="badge text-bg-light border">Belum dimulai</span>
+                      @elseif(task.status === 'in_progress')
+                        <span class="badge text-bg-primary-subtle text-primary-emphasis">
+                          Sedang dikerjakan
+                        </span>
+                      @else
+                        <span class="badge text-bg-success-subtle text-success-emphasis">
+                          Selesai
+                        </span>
+                      @end
+                      @if(task.priority === 'high')
+                        <span class="badge text-bg-danger-subtle text-danger-emphasis">
+                          Prioritas tinggi
+                        </span>
+                      @elseif(task.priority === 'low')
+                        <span class="badge text-bg-light border text-secondary">
+                          Prioritas rendah
+                        </span>
+                      @else
+                        <span class="badge text-bg-warning-subtle text-warning-emphasis">
+                          Prioritas sedang
+                        </span>
+                      @end
+                    </div>
+                    @if(task.description)
+                      <p class="text-secondary small tf-task__description mb-2">
+                        {{ task.description }}
+                      </p>
+                    @end
+
+                    <div class="d-flex flex-wrap gap-3 text-secondary small">
+                      @if(task.category)
+                        <span>
+                          <i class="bi bi-tag me-1" aria-hidden="true"></i>{{ task.category }}
+                        </span>
+                      @end
+                      @if(task.attachmentName)
+                        <a
+                          class="tf-attachment"
+                          href="/tasks/{{ task.id }}/attachment"
+                          aria-label="Unduh lampiran {{ task.attachmentName }}"
+                        >
+                          <i class="bi bi-paperclip me-1" aria-hidden="true"></i>
+                          {{ task.attachmentName }}
+                        </a>
+                      @end
+                      @if(task.dueDate)
+                        <time
+                          class="tf-task__deadline"
+                          datetime="{{ task.dueDate.toUTC().toISO() }}"
+                          data-deadline="{{ task.dueDate.toUTC().toISO() }}"
+                          x-data="localDeadline"
+                          x-text="formatted"
+                        >
+                          <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                          {{ task.dueDate.toFormat('dd LLL yyyy HH:mm') }}
+                        </time>
+                      @end
+                    </div>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-start gap-2">
+                    <a class="btn btn--secondary btn--sm" href="/tasks/{{ task.id }}/edit">
+                      Kelola tugas
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          @end
+        </div>
+      @else
+        <div class="card tf-panel">
+          <div class="card-body text-center py-5">
+            @if(stats.total)
+              <h3 class="h6 fw-bold">Tidak ada tugas yang cocok</h3>
+              <p class="text-secondary small mb-0">Coba ubah pencarian atau filter Anda.</p>
+            @else
+              <h3 class="h6 fw-bold">Belum ada tugas</h3>
+              <p class="text-secondary small mb-0">
+                Tambahkan tugas pertama Anda melalui formulir di atas.
+              </p>
+            @end
+          </div>
+        </div>
+      @end
+    </section>
+  </div>
+@end

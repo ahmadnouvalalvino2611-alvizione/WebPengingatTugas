@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html
+  lang="id"
+  data-theme="{{
+    request.plainCookie('app_theme', {
+      defaultValue: 'dark',
+      encoded: false,
+    })
+  }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Web Pengingat Tugas — Akun</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body>
+    <div class="auth">
+      <div class="auth__form-col">
+        @!logo({ size: 28 })
+        <div class="auth__form-wrap">{{{ await $slots.main() }}}</div>
+        <div style="height: 20px;"></div>
+      </div>
+
+      <aside class="auth__aside">
+        <div class="auth__aside-top">
+          @!themeToggle()
+        </div>
+
+        <p class="auth__quote">Satu akun untuk menyimpan rencana dan progres Anda.</p>
+
+        <div>
+          <div class="pitch__t">Tetap fokus pada hal penting.</div>
+          <p class="pitch__p">
+            Buat daftar, tentukan prioritas, dan lihat perkembangan tugas harian Anda.
+          </p>
+        </div>
+      </aside>
+    </div>
+    @include('partials/flash_alerts')
+  </body>
+</html>

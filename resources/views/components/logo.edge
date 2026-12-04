@@ -1,0 +1,11 @@
+@let(size = $props.get('size', 26))
+@link({
+  route: 'home',
+  'aria-label': 'TaskFlow beranda',
+  class: 'taskflow-brand',
+})
+  <span class="taskflow-brand__mark" style="width: {{ size }}px; height: {{ size }}px;">
+    <i class="bi bi-check2" aria-hidden="true"></i>
+  </span>
+  <span>Web Pengingat Tugas</span>
+@end

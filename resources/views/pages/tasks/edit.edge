@@ -1,0 +1,127 @@
+@layouts.app({ title: 'Edit Tugas', userName })
+  <div class="tf-page" x-data="deadlineForms">
+    <header class="mb-4">
+      <a class="small text-secondary" href="/dashboard">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke daftar tugas
+      </a>
+      <h1 class="h2 fw-bold mt-2 mb-1">Edit tugas</h1>
+      <p class="text-secondary mb-0">Perbarui informasi dan progres tugas.</p>
+    </header>
+
+    <section class="card tf-panel" aria-labelledby="edit-task-title">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3" id="edit-task-title">{{ task.title }}</h2>
+        @form({
+          route: 'tasks.update',
+          routeParams: { id: task.id },
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          'data-deadline-form': true,
+        })
+          <input type="hidden" name="dueDateTimezoneOffset" value="0" data-timezone-offset />
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="task-title">Judul tugas</label>
+              <input
+                class="form-control"
+                id="task-title"
+                name="title"
+                value="{{ task.title }}"
+                maxlength="160"
+                required
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="task-category">Mata pelajaran</label>
+              <input
+                class="form-control"
+                id="task-category"
+                name="category"
+                value="{{ task.category ?? '' }}"
+                maxlength="60"
+                placeholder="Contoh: Matematika"
+              />
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="form-label" for="task-status">Status</label>
+              <select class="form-select" id="task-status" name="status">
+                <option value="todo" {{ task.status === 'todo' ? 'selected' : '' }}>
+                  Belum dimulai
+                </option>
+                <option value="in_progress" {{ task.status === 'in_progress' ? 'selected' : '' }}>
+                  Sedang dikerjakan
+                </option>
+                <option value="done" {{ task.status === 'done' ? 'selected' : '' }}>
+                  Selesai
+                </option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="form-label" for="task-priority">Prioritas</label>
+              <select class="form-select" id="task-priority" name="priority">
+                <option value="low" {{ task.priority === 'low' ? 'selected' : '' }}>Rendah</option>
+                <option value="medium" {{ task.priority === 'medium' ? 'selected' : '' }}>
+                  Sedang
+                </option>
+                <option value="high" {{ task.priority === 'high' ? 'selected' : '' }}>Tinggi</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-md-6">
+              <label class="form-label" for="task-deadline">Tenggat</label>
+              <input
+                class="form-control"
+                id="task-deadline"
+                name="dueDate"
+                type="datetime-local"
+                value=""
+                data-deadline-input
+                data-deadline-utc="{{ task.dueDate ? task.dueDate.toUTC().toISO() : '' }}"
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="task-description">Deskripsi</label>
+              <textarea
+                class="form-control"
+                id="task-description"
+                name="description"
+                rows="3"
+                maxlength="2000"
+              >{{ task.description ?? '' }}</textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="task-attachment">
+                Lampiran <span class="text-secondary">(opsional)</span>
+              </label>
+              @if(task.attachmentName)
+                <p class="small mb-2">
+                  Lampiran saat ini:
+                  <a href="/tasks/{{ task.id }}/attachment">{{ task.attachmentName }}</a>
+                </p>
+              @end
+              <input
+                class="form-control"
+                id="task-attachment"
+                name="attachment"
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.jpg,.jpeg,.png,.webp"
+              />
+              <div class="form-text text-secondary">Maksimal 10 MB.</div>
+            </div>
+            <div class="col-12 d-flex flex-wrap justify-content-between gap-2">
+              <button class="btn btn--primary" type="submit">Simpan perubahan</button>
+              <button
+                class="btn btn--ghost text-danger"
+                type="submit"
+                formaction="/tasks/{{ task.id }}/delete"
+                formmethod="POST"
+                x-on:click="if (!confirm('Hapus tugas ini?')) $event.preventDefault()"
+              >
+                <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Hapus tugas
+              </button>
+            </div>
+          </div>
+        @end
+      </div>
+    </section>
+  </div>
+@end
