@@ -5,7 +5,7 @@
       "src": "api/index.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": "build/**"
+        "includeFiles": "{build/**,build/public/assets/.vite/manifest.json}"
       }
     },
     {
