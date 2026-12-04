@@ -2,8 +2,9 @@
   <div class="tf-page" x-data="deadlineForms">
     <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
       <div>
-        <h1 class="h2 fw-bold mb-1">Tugas sekolah</h1>
-        <p class="text-secondary mb-0">Daftar tugas dan tenggat waktu.</p>
+        <p class="text-secondary mb-1">Pengingat tugas sekolah</p>
+        <h1 class="h2 fw-bold mb-1">Selamat datang, {{ userName }}</h1>
+        <p class="text-secondary mb-0">Catat tugas sekolah, tenggat, dan progresnya.</p>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-3">
         <a class="btn btn--primary" href="#buat-tugas">
@@ -13,28 +14,48 @@
       </div>
     </header>
 
-    <section class="tf-summary mb-4" aria-label="Ringkasan tugas">
-      <div class="tf-summary__item">
-        <span class="tf-summary__label">Semua tugas</span>
-        <strong class="tf-summary__value">{{ stats.total }}</strong>
+    <section class="row g-3 mb-4" aria-label="Ringkasan tugas">
+      <div class="col-6 col-lg">
+        <article class="card tf-stat h-100">
+          <div class="card-body">
+            <span class="text-secondary small">Semua tugas</span>
+            <div class="tf-stat__number">{{ stats.total }}</div>
+          </div>
+        </article>
       </div>
-      <div class="tf-summary__item">
-        <span class="tf-summary__label">Belum dimulai</span>
-        <strong class="tf-summary__value">{{ stats.todo }}</strong>
+      <div class="col-6 col-lg">
+        <article class="card tf-stat h-100">
+          <div class="card-body">
+            <span class="text-secondary small">Belum dimulai</span>
+            <div class="tf-stat__number">{{ stats.todo }}</div>
+          </div>
+        </article>
       </div>
-      <div class="tf-summary__item">
-        <span class="tf-summary__label">Sedang dikerjakan</span>
-        <strong class="tf-summary__value">{{ stats.inProgress }}</strong>
+      <div class="col-6 col-lg">
+        <article class="card tf-stat h-100">
+          <div class="card-body">
+            <span class="text-secondary small">Sedang dikerjakan</span>
+            <div class="tf-stat__number">{{ stats.inProgress }}</div>
+          </div>
+        </article>
       </div>
-      <div class="tf-summary__item">
-        <span class="tf-summary__label">Selesai</span>
-        <strong class="tf-summary__value">{{ stats.done }}</strong>
+      <div class="col-6 col-lg">
+        <article class="card tf-stat h-100">
+          <div class="card-body">
+            <span class="text-secondary small">Selesai</span>
+            <div class="tf-stat__number">{{ stats.done }}</div>
+          </div>
+        </article>
       </div>
-      <div class="tf-summary__item">
-        <span class="tf-summary__label">Terlambat</span>
-        <strong class="tf-summary__value {{ stats.overdue ? 'text-danger' : '' }}">
-          {{ stats.overdue }}
-        </strong>
+      <div class="col-6 col-lg">
+        <article class="card tf-stat h-100">
+          <div class="card-body">
+            <span class="text-secondary small">Terlambat</span>
+            <div class="tf-stat__number {{ stats.overdue ? 'text-danger' : '' }}">
+              {{ stats.overdue }}
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 

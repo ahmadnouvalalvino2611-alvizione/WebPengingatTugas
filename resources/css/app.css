@@ -840,33 +840,19 @@ input {
   margin: 0 auto;
   padding: 34px 28px 56px;
 }
+.tf-stat,
 .tf-panel {
   border: 1px solid var(--line-2);
   border-radius: 8px;
 }
-.tf-summary {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: 1px solid var(--line-2);
-  border-bottom: 1px solid var(--line-2);
+.tf-stat .card-body {
+  position: relative;
+  padding: 18px 20px;
 }
-.tf-summary__item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px 16px;
-}
-.tf-summary__item + .tf-summary__item {
-  border-left: 1px solid var(--line-2);
-}
-.tf-summary__label {
-  color: var(--muted);
-  font-size: 13px;
-}
-.tf-summary__value {
-  font-size: 20px;
-  font-weight: 600;
+.tf-stat__number {
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 700;
   line-height: 1.2;
 }
 .tf-task {
@@ -919,6 +905,7 @@ input {
 .app-main {
   display: block;
 }
+:root[data-theme='dark'] .tf-stat,
 :root[data-theme='dark'] .tf-panel {
   color: var(--ink);
   background: var(--card);
@@ -1089,28 +1076,15 @@ input {
   .tf-panel > .card-body {
     padding: 16px !important;
   }
+  .tf-stat .card-body {
+    padding: 14px;
+  }
+  .tf-stat__number {
+    font-size: 24px;
+  }
   .tf-filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 575.98px) {
-    .tf-summary {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-top: 0;
-    }
-    .tf-summary__item {
-      border-top: 1px solid var(--line-2);
-    }
-    .tf-summary__item + .tf-summary__item {
-      border-left: 0;
-    }
-    .tf-summary__item:nth-child(odd) {
-      border-right: 1px solid var(--line-2);
-    }
-    .tf-summary__item:last-child {
-      grid-column: 1 / -1;
-      border-right: 0;
-    }
   }
   .tf-filters .input-group,
   .tf-filters button {
