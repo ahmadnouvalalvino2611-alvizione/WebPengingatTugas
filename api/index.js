@@ -1,7 +1,10 @@
 import 'reflect-metadata'
 import { Ignitor } from '@adonisjs/core/ignitor'
+import { fileURLToPath } from 'node:url'
 
 const APP_ROOT = new URL('../build/', import.meta.url)
+
+process.chdir(fileURLToPath(APP_ROOT))
 
 const ignitor = new Ignitor(APP_ROOT, {
   importer: (filePath) => {
