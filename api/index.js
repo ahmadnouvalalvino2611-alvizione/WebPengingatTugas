@@ -1,7 +1,7 @@
 import 'reflect-metadata'
 import { Ignitor } from '@adonisjs/core'
 
-const APP_ROOT = new URL('../', import.meta.url)
+const APP_ROOT = new URL('../build/', import.meta.url)
 
 const ignitor = new Ignitor(APP_ROOT, {
   importer: (filePath) => {
@@ -18,10 +18,14 @@ async function createAppHandler() {
   const app = ignitor.createApp('web')
   await app.init()
   await app.boot()
-  await app.start(() => {})
-  const server = app.container.use('server')
+  let appHandler
+  await app.start(async () => {
+    const server = await app.container.make('server')
+    await server.boot()
+    appHandler = server.handle.bind(server)
+  })
 
-  return server.handle.bind(server)
+  return appHandler
 }
 
 export default async function handler(req, res) {
