@@ -4,7 +4,13 @@ import { defineConfig } from '@adonisjs/lucid'
 
 const configuredConnection = env.get('DB_CONNECTION')
 const connection = app.inTest ? 'sqlite' : (configuredConnection ?? 'mysql')
+const mysqlHost = env.get('DB_HOST')
 const mysqlSslCa = env.get('DB_SSL_CA')
+const mysqlSsl = mysqlSslCa
+  ? { ca: mysqlSslCa, rejectUnauthorized: true }
+  : mysqlHost?.endsWith('.tidbcloud.com')
+    ? { rejectUnauthorized: true }
+    : undefined
 
 if (connection !== 'mysql' && connection !== 'sqlite') {
   throw new Error(`Unsupported DB_CONNECTION "${connection}". Use "mysql" or "sqlite".`)
@@ -48,12 +54,12 @@ const dbConfig = defineConfig({
     mysql: {
       client: 'mysql2',
       connection: {
-        host: env.get('DB_HOST') ?? '127.0.0.1',
+        host: mysqlHost ?? '127.0.0.1',
         port: env.get('DB_PORT') ?? 3306,
         user: env.get('DB_USER') ?? 'root',
         password: env.get('DB_PASSWORD') ?? '',
         database: env.get('DB_DATABASE'),
-        ssl: mysqlSslCa ? { ca: mysqlSslCa, rejectUnauthorized: true } : undefined,
+        ssl: mysqlSsl,
       },
       migrations: {
         naturalSort: true,
