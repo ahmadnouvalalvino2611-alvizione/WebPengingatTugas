@@ -1,5 +1,5 @@
 import 'reflect-metadata'
-import { Ignitor } from '@adonisjs/core'
+import { Ignitor } from '@adonisjs/core/ignitor'
 
 const APP_ROOT = new URL('../build/', import.meta.url)
 
@@ -10,6 +10,10 @@ const ignitor = new Ignitor(APP_ROOT, {
     }
     return import(filePath)
   },
+}).tap((app) => {
+  app.booting(async () => {
+    await import(new URL('./start/env.js', APP_ROOT).href)
+  })
 })
 
 let appHandlerPromise
