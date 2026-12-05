@@ -5,6 +5,7 @@ import Task, { type TaskSubtask } from '#models/task'
 import { createTaskValidator, taskFiltersValidator } from '#validators/task'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
+import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 
 const attachmentOptions = {
@@ -33,6 +34,9 @@ export default class TasksController {
     const filters = await request.validateUsing(taskFiltersValidator)
     const statusFilter = filters.status ?? 'all'
     const userTasks = await Task.query().where('userId', user.id).orderBy('createdAt', 'desc')
+    userTasks.forEach((task) => {
+      task.subtasks = task.subtasks ?? []
+    })
     const categories = [...new Set(userTasks.map((task) => task.category).filter(Boolean))].sort()
     const now = DateTime.utc()
 
@@ -56,6 +60,9 @@ export default class TasksController {
     }
 
     const tasks = await tasksQuery.orderBy('createdAt', 'desc')
+    tasks.forEach((task) => {
+      task.subtasks = task.subtasks ?? []
+    })
     const priorityRank = { high: 0, medium: 1, low: 2 }
     if (filters.sort === 'due_soon') {
       tasks.sort((first, second) => {
@@ -121,7 +128,7 @@ export default class TasksController {
     const storedAttachment = upload ? await this.storeAttachment(upload) : null
 
     try {
-      await Task.create({
+      const taskPayload = {
         userId: auth.user!.id,
         title: data.title,
         description: data.description || null,
@@ -129,10 +136,14 @@ export default class TasksController {
         status: data.status ?? 'todo',
         priority: data.priority ?? 'medium',
         dueDate: this.toDateTime(data.dueDate, data.dueDateTimezoneOffset),
-        subtasks: this.parseSubtasks(data.subtasks),
         attachmentPath: storedAttachment?.path ?? null,
         attachmentName: storedAttachment?.name ?? null,
-      })
+      }
+      await Task.create(
+        (await this.hasSubtasksColumn())
+          ? { ...taskPayload, subtasks: this.parseSubtasks(data.subtasks) }
+          : taskPayload
+      )
     } catch (error) {
       if (storedAttachment) {
         await rm(this.attachmentFilePath(storedAttachment.path), { force: true })
@@ -169,17 +180,21 @@ export default class TasksController {
     const storedAttachment = upload ? await this.storeAttachment(upload) : null
 
     try {
-      task.merge({
+      const taskPayload = {
         title: data.title,
         description: data.description || null,
         category: data.category || null,
         status: data.status ?? task.status,
         priority: data.priority ?? task.priority,
         dueDate: this.toDateTime(data.dueDate, data.dueDateTimezoneOffset),
-        subtasks: this.parseSubtasks(data.subtasks),
         attachmentPath: storedAttachment?.path ?? task.attachmentPath,
         attachmentName: storedAttachment?.name ?? task.attachmentName,
-      })
+      }
+      task.merge(
+        (await this.hasSubtasksColumn())
+          ? { ...taskPayload, subtasks: this.parseSubtasks(data.subtasks) }
+          : taskPayload
+      )
       await task.save()
     } catch (error) {
       if (storedAttachment) {
@@ -217,6 +232,9 @@ export default class TasksController {
   }
 
   async toggleSubtask({ auth, params, response, session }: HttpContext) {
+    if (!(await this.hasSubtasksColumn())) {
+      return response.redirect().back()
+    }
     const task = await this.findUserTask(params.id, auth.user!.id)
     const index = Number(params.index)
     const subtask = task.subtasks[index]
@@ -290,6 +308,10 @@ export default class TasksController {
       .map((title) => title.trim())
       .filter(Boolean)
       .map((title) => ({ title, done: false }))
+  }
+
+  private async hasSubtasksColumn() {
+    return db.connection().schema.hasColumn('tasks', 'subtasks')
   }
 
   private toDateTime(value: Date | DateTime | '' | undefined, timezoneOffset?: number) {

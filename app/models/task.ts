@@ -50,6 +50,6 @@ export default class Task extends BaseModel {
   declare updatedAt: DateTime | null
 
   get subtasksText() {
-    return this.subtasks.map((subtask) => subtask.title).join('\n')
+    return (this.subtasks ?? []).map((subtask) => subtask.title).join('\n')
   }
 }
