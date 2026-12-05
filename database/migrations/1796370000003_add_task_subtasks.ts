@@ -5,7 +5,7 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.alterTable(this.tableName, (table) => {
-      table.text('subtasks').notNullable().defaultTo('[]')
+      table.text('subtasks').nullable()
     })
   }
 

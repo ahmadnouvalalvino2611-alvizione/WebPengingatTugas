@@ -36,8 +36,10 @@ export default class Task extends BaseModel {
 
   @column({
     prepare: (value: TaskSubtask[]) => JSON.stringify(value ?? []),
-    consume: (value: string | TaskSubtask[]) =>
-      typeof value === 'string' ? (JSON.parse(value) as TaskSubtask[]) : value,
+    consume: (value: string | TaskSubtask[] | null) => {
+      if (!value) return []
+      return typeof value === 'string' ? (JSON.parse(value) as TaskSubtask[]) : value
+    },
   })
   declare subtasks: TaskSubtask[]
 
