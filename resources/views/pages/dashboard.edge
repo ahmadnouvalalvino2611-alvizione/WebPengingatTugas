@@ -310,7 +310,7 @@
                     @end
                     @if(task.subtasks.length)
                       <div class="tf-checklist mb-2">
-                        @each(subtask, index in task.subtasks)
+                        @each((subtask, index) in task.subtasks)
                           @form({ route: 'tasks.subtasks.toggle', routeParams: { id: task.id, index }, method: 'POST', class: 'tf-checklist__item' })
                             <button type="submit" class="tf-checklist__toggle {{ subtask.done ? 'is-done' : '' }}">
                               <i class="bi {{ subtask.done ? 'bi-check-square-fill' : 'bi-square' }}" aria-hidden="true"></i>

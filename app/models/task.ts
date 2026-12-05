@@ -46,4 +46,8 @@ export default class Task extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+
+  get subtasksText() {
+    return this.subtasks.map((subtask) => subtask.title).join('\n')
+  }
 }
