@@ -938,6 +938,62 @@ input {
   background: #fef3c7 !important;
   border-color: #fcd34d !important;
 }
+.tf-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tf-calendar__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--card);
+}
+.tf-calendar__date {
+  display: flex;
+  flex-direction: column;
+  min-width: 64px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.2;
+}
+.tf-calendar__date strong {
+  color: var(--ink);
+  font-size: 24px;
+}
+.tf-calendar__date span {
+  font-size: 12px;
+}
+.tf-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 560px;
+}
+.tf-checklist__item {
+  margin: 0;
+}
+.tf-checklist__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: left;
+}
+.tf-checklist__toggle:hover {
+  color: var(--ink);
+}
+.tf-checklist__toggle.is-done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
 :root[data-theme='dark'] .tf-stat,
 :root[data-theme='dark'] .tf-panel {
   color: var(--ink);
@@ -1130,5 +1186,11 @@ input {
     width: 100%;
     min-width: 0;
     flex: initial;
+  }
+  .tf-calendar__item {
+    align-items: flex-start;
+  }
+  .tf-calendar__item .btn {
+    margin-left: auto !important;
   }
 }

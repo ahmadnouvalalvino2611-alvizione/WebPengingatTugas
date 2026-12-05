@@ -29,6 +29,9 @@ router
     router.post('/tasks', [controllers.Tasks, 'store']).as('tasks.store')
     router.get('/tasks/:id/edit', [controllers.Tasks, 'edit']).as('tasks.edit')
     router.post('/tasks/:id', [controllers.Tasks, 'update']).as('tasks.update')
+    router
+      .post('/tasks/:id/subtasks/:index/toggle', [controllers.Tasks, 'toggleSubtask'])
+      .as('tasks.subtasks.toggle')
     router.post('/tasks/:id/delete', [controllers.Tasks, 'destroy']).as('tasks.destroy')
     router
       .get('/tasks/:id/attachment', [controllers.Tasks, 'downloadAttachment'])

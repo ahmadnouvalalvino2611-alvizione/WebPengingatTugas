@@ -89,6 +89,18 @@
               >{{ task.description ?? '' }}</textarea>
             </div>
             <div class="col-12">
+              <label class="form-label" for="task-subtasks">Checklist</label>
+              <textarea
+                class="form-control"
+                id="task-subtasks"
+                name="subtasks"
+                rows="4"
+                maxlength="5000"
+                placeholder="Satu langkah per baris"
+              >{{ task.subtasks.map((subtask) => subtask.title).join('\n') }}</textarea>
+              <div class="form-text text-secondary">Satu langkah per baris. Checklist yang sudah selesai akan direset saat disimpan.</div>
+            </div>
+            <div class="col-12">
               <label class="form-label" for="task-attachment">
                 Lampiran <span class="text-secondary">(opsional)</span>
               </label>

@@ -78,4 +78,29 @@ Alpine.data('deadlineForms', function () {
   }
 })
 
+Alpine.data('deadlineNotifications', function () {
+  return {
+    async enable() {
+      if (!('Notification' in window)) {
+        window.alert('Browser ini belum mendukung notifikasi.')
+        return
+      }
+
+      const permission = await Notification.requestPermission()
+      if (permission !== 'granted') return
+
+      this.$root.querySelectorAll('[data-deadline-reminder]').forEach((reminder) => {
+        const due = new Date(reminder.dataset.due)
+        new Notification('Tenggat tugas sudah dekat', {
+          body: `${reminder.dataset.title} — ${new Intl.DateTimeFormat('id-ID', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          }).format(due)}`,
+          tag: `task-deadline-${reminder.dataset.title}`,
+        })
+      })
+    },
+  }
+})
+
 Alpine.start()

@@ -10,6 +10,8 @@ export const taskFiltersValidator = vine.create({
   search: vine.string().trim().maxLength(100).optional(),
   status: vine.enum(['all', ...statuses] as const).optional(),
   category: vine.string().trim().maxLength(60).optional(),
+  sort: vine.enum(['newest', 'due_soon', 'priority'] as const).optional(),
+  view: vine.enum(['list', 'calendar'] as const).optional(),
 })
 
 export const createTaskValidator = vine.create({
@@ -20,4 +22,5 @@ export const createTaskValidator = vine.create({
   priority: vine.enum(priorities).optional(),
   dueDate: dueDate(),
   dueDateTimezoneOffset: vine.number().min(-840).max(840).optional(),
+  subtasks: vine.string().trim().maxLength(5000).optional(),
 })

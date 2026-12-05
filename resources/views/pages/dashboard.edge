@@ -15,7 +15,7 @@
     </header>
 
     @if(dueSoonTasks.length)
-      <section class="tf-deadline-alert mb-4" aria-labelledby="deadline-reminder-title" role="status">
+      <section class="tf-deadline-alert mb-4" aria-labelledby="deadline-reminder-title" role="status" x-data="deadlineNotifications">
         <div class="tf-deadline-alert__icon" aria-hidden="true">
           <i class="bi bi-alarm"></i>
         </div>
@@ -35,6 +35,13 @@
               </li>
             @end
           </ul>
+          <button class="btn btn--secondary btn--sm mt-3" type="button" x-on:click="enable">
+            <i class="bi bi-bell me-1" aria-hidden="true"></i>
+            Aktifkan notifikasi browser
+          </button>
+          @each(task in dueSoonTasks)
+            <span hidden data-deadline-reminder data-title="{{ task.title }}" data-due="{{ task.dueDate.toUTC().toISO() }}"></span>
+          @end
         </div>
       </section>
     @end
@@ -146,6 +153,18 @@
               ></textarea>
             </div>
             <div class="col-12">
+              <label class="form-label" for="task-subtasks">Checklist</label>
+              <textarea
+                class="form-control"
+                id="task-subtasks"
+                name="subtasks"
+                rows="3"
+                maxlength="5000"
+                placeholder="Satu langkah per baris, contoh: Riset materi&#10;Tulis rangkuman&#10;Periksa kembali"
+              ></textarea>
+              <div class="form-text text-secondary">Tambahkan langkah kecil untuk menyelesaikan tugas.</div>
+            </div>
+            <div class="col-12">
               <label class="form-label" for="task-attachment">
                 Lampiran Tugas <span class="text-secondary">(Jika Tugas dalam format file)</span>
               </label>
@@ -211,10 +230,39 @@
               </option>
             @end
           </select>
+          <select class="form-select" name="sort" aria-label="Urutkan tugas">
+            <option value="newest" {{ filters.sort === 'newest' ? 'selected' : '' }}>Terbaru</option>
+            <option value="due_soon" {{ filters.sort === 'due_soon' ? 'selected' : '' }}>Tenggat terdekat</option>
+            <option value="priority" {{ filters.sort === 'priority' ? 'selected' : '' }}>Prioritas</option>
+          </select>
+          <select class="form-select" name="view" aria-label="Tampilan tugas">
+            <option value="list" {{ filters.view === 'list' ? 'selected' : '' }}>Daftar</option>
+            <option value="calendar" {{ filters.view === 'calendar' ? 'selected' : '' }}>Kalender</option>
+          </select>
           <button class="btn btn--secondary" type="submit">Filter</button>
         </form>
       </div>
-      @if(tasks.length)
+      @if(filters.view === 'calendar')
+        <div class="tf-calendar" aria-label="Kalender tenggat tugas">
+          @if(calendarTasks.length)
+            @each(task in calendarTasks)
+              <article class="tf-calendar__item">
+                <time class="tf-calendar__date" datetime="{{ task.dueDate.toUTC().toISO() }}">
+                  <strong>{{ task.dueDate.toFormat('dd') }}</strong>
+                  <span>{{ task.dueDate.toFormat('LLL yyyy') }}</span>
+                </time>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">{{ task.title }}</h3>
+                  <p class="text-secondary small mb-0">{{ task.dueDate.toFormat('HH:mm') }} · {{ task.category ?? 'Tanpa kategori' }}</p>
+                </div>
+                <a class="btn btn--secondary btn--sm ms-auto" href="/tasks/{{ task.id }}/edit">Kelola</a>
+              </article>
+            @end
+          @else
+            <p class="text-secondary mb-0">Belum ada tugas dengan tenggat.</p>
+          @end
+        </div>
+      @elseif(tasks.length)
         <div class="d-flex flex-column gap-3">
           @each(task in tasks)
             <article
@@ -259,6 +307,18 @@
                       <p class="text-secondary small tf-task__description mb-2">
                         {{ task.description }}
                       </p>
+                    @end
+                    @if(task.subtasks.length)
+                      <div class="tf-checklist mb-2">
+                        @each(subtask, index in task.subtasks)
+                          @form({ route: 'tasks.subtasks.toggle', routeParams: { id: task.id, index }, method: 'POST', class: 'tf-checklist__item' })
+                            <button type="submit" class="tf-checklist__toggle {{ subtask.done ? 'is-done' : '' }}">
+                              <i class="bi {{ subtask.done ? 'bi-check-square-fill' : 'bi-square' }}" aria-hidden="true"></i>
+                              <span>{{ subtask.title }}</span>
+                            </button>
+                          @end
+                        @end
+                      </div>
                     @end
 
                     <div class="d-flex flex-wrap gap-3 text-secondary small">

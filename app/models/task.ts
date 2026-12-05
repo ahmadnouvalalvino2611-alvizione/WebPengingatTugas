@@ -1,6 +1,8 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 
+export type TaskSubtask = { title: string; done: boolean }
+
 export default class Task extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
@@ -31,6 +33,13 @@ export default class Task extends BaseModel {
 
   @column()
   declare attachmentName: string | null
+
+  @column({
+    prepare: (value: TaskSubtask[]) => JSON.stringify(value ?? []),
+    consume: (value: string | TaskSubtask[]) =>
+      typeof value === 'string' ? (JSON.parse(value) as TaskSubtask[]) : value,
+  })
+  declare subtasks: TaskSubtask[]
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

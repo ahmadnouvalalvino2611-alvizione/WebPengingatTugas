@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import type { MultipartFile } from '@adonisjs/bodyparser/types'
-import Task from '#models/task'
+import Task, { type TaskSubtask } from '#models/task'
 import { createTaskValidator, taskFiltersValidator } from '#validators/task'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
@@ -56,6 +56,16 @@ export default class TasksController {
     }
 
     const tasks = await tasksQuery.orderBy('createdAt', 'desc')
+    const priorityRank = { high: 0, medium: 1, low: 2 }
+    if (filters.sort === 'due_soon') {
+      tasks.sort((first, second) => {
+        if (!first.dueDate) return 1
+        if (!second.dueDate) return -1
+        return first.dueDate.toMillis() - second.dueDate.toMillis()
+      })
+    } else if (filters.sort === 'priority') {
+      tasks.sort((first, second) => priorityRank[first.priority] - priorityRank[second.priority])
+    }
     const deadlineReminderLimit = now.plus({ hours: 24 })
     const dueSoonTasks = userTasks.filter(
       (task) =>
@@ -68,11 +78,18 @@ export default class TasksController {
     return view.render('pages/dashboard', {
       tasks,
       dueSoonTasks,
+      calendarTasks: userTasks
+        .filter((task) => task.dueDate)
+        .sort((first, second) => {
+          return first.dueDate!.toMillis() - second.dueDate!.toMillis()
+        }),
       categories,
       filters: {
         search: filters.search ?? '',
         status: statusFilter,
         category: filters.category ?? '',
+        sort: filters.sort ?? 'newest',
+        view: filters.view ?? 'list',
       },
       stats: {
         total: userTasks.length,
@@ -112,6 +129,7 @@ export default class TasksController {
         status: data.status ?? 'todo',
         priority: data.priority ?? 'medium',
         dueDate: this.toDateTime(data.dueDate, data.dueDateTimezoneOffset),
+        subtasks: this.parseSubtasks(data.subtasks),
         attachmentPath: storedAttachment?.path ?? null,
         attachmentName: storedAttachment?.name ?? null,
       })
@@ -158,6 +176,7 @@ export default class TasksController {
         status: data.status ?? task.status,
         priority: data.priority ?? task.priority,
         dueDate: this.toDateTime(data.dueDate, data.dueDateTimezoneOffset),
+        subtasks: this.parseSubtasks(data.subtasks),
         attachmentPath: storedAttachment?.path ?? task.attachmentPath,
         attachmentName: storedAttachment?.name ?? task.attachmentName,
       })
@@ -195,6 +214,22 @@ export default class TasksController {
           ? ['Lampiran tidak ditemukan.', 404]
           : ['Tidak dapat mengunduh lampiran.', 500]
     )
+  }
+
+  async toggleSubtask({ auth, params, response, session }: HttpContext) {
+    const task = await this.findUserTask(params.id, auth.user!.id)
+    const index = Number(params.index)
+    const subtask = task.subtasks[index]
+
+    if (!subtask) {
+      return response.notFound('Subtask tidak ditemukan.')
+    }
+
+    subtask.done = !subtask.done
+    task.subtasks = [...task.subtasks]
+    await task.save()
+    session.flash('success', subtask.done ? 'Subtask selesai.' : 'Subtask dibuka kembali.')
+    return response.redirect().back()
   }
 
   async destroy({ auth, params, response, session }: HttpContext) {
@@ -247,6 +282,14 @@ export default class TasksController {
 
   private async findUserTask(id: string, userId: number) {
     return Task.query().where('id', id).where('userId', userId).firstOrFail()
+  }
+
+  private parseSubtasks(value: string | undefined): TaskSubtask[] {
+    return (value ?? '')
+      .split(/\r?\n/)
+      .map((title) => title.trim())
+      .filter(Boolean)
+      .map((title) => ({ title, done: false }))
   }
 
   private toDateTime(value: Date | DateTime | '' | undefined, timezoneOffset?: number) {
