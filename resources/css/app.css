@@ -905,6 +905,39 @@ input {
 .app-main {
   display: block;
 }
+.tf-deadline-alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, #d97706 35%, var(--line-2));
+  border-radius: 8px;
+  background: color-mix(in srgb, #f59e0b 10%, var(--card));
+  color: var(--ink);
+}
+.tf-deadline-alert__icon {
+  flex: none;
+  color: #d97706;
+  font-size: 20px;
+  line-height: 1;
+}
+.tf-deadline-alert p,
+.tf-deadline-alert__list {
+  color: var(--muted);
+}
+.tf-deadline-alert__list {
+  padding-left: 18px;
+  font-size: 13px;
+}
+.tf-deadline-alert__list a {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.tf-task__soon-badge {
+  color: #92400e !important;
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+}
 :root[data-theme='dark'] .tf-stat,
 :root[data-theme='dark'] .tf-panel {
   color: var(--ink);

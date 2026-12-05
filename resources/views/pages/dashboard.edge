@@ -14,6 +14,31 @@
       </div>
     </header>
 
+    @if(dueSoonTasks.length)
+      <section class="tf-deadline-alert mb-4" aria-labelledby="deadline-reminder-title" role="status">
+        <div class="tf-deadline-alert__icon" aria-hidden="true">
+          <i class="bi bi-alarm"></i>
+        </div>
+        <div>
+          <h2 class="h6 fw-bold mb-1" id="deadline-reminder-title">Tenggat tugas sudah dekat</h2>
+          <p class="small mb-2">
+            {{ dueSoonTasks.length === 1 ? 'Ada 1 tugas' : `Ada ${dueSoonTasks.length} tugas` }}
+            yang harus diselesaikan dalam 24 jam ke depan.
+          </p>
+          <ul class="tf-deadline-alert__list mb-0">
+            @each(task in dueSoonTasks)
+              <li>
+                <a href="/tasks/{{ task.id }}/edit">{{ task.title }}</a>
+                <time datetime="{{ task.dueDate.toUTC().toISO() }}">
+                  — {{ task.dueDate.toFormat('dd LLL yyyy HH:mm') }}
+                </time>
+              </li>
+            @end
+          </ul>
+        </div>
+      </section>
+    @end
+
     <section class="row g-3 mb-4" aria-label="Ringkasan tugas">
       <div class="col-6 col-lg">
         <article class="card tf-stat h-100">
@@ -222,6 +247,11 @@
                       @else
                         <span class="badge text-bg-warning-subtle text-warning-emphasis">
                           Prioritas sedang
+                        </span>
+                      @end
+                      @if(task.status !== 'done' && task.dueDate && task.dueDate.toUTC().toMillis() <= today.plus({ hours: 24 }).toMillis() && task.dueDate.toUTC().toMillis() >= today.toMillis())
+                        <span class="badge tf-task__soon-badge">
+                          <i class="bi bi-alarm me-1" aria-hidden="true"></i>Segera
                         </span>
                       @end
                     </div>

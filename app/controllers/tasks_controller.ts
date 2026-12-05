@@ -56,9 +56,18 @@ export default class TasksController {
     }
 
     const tasks = await tasksQuery.orderBy('createdAt', 'desc')
+    const deadlineReminderLimit = now.plus({ hours: 24 })
+    const dueSoonTasks = userTasks.filter(
+      (task) =>
+        task.status !== 'done' &&
+        task.dueDate !== null &&
+        task.dueDate.toUTC().toMillis() >= now.toMillis() &&
+        task.dueDate.toUTC().toMillis() <= deadlineReminderLimit.toMillis()
+    )
 
     return view.render('pages/dashboard', {
       tasks,
+      dueSoonTasks,
       categories,
       filters: {
         search: filters.search ?? '',
